@@ -9,7 +9,8 @@ public class playerJump : MonoBehaviour
     [SerializeField] private float doubleJumpForce;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 wallJumpForce = new Vector2(5f, 5f); // Force applied during wall jump
-    public PlayerLevelManager levelManager;
+    public ExpManager expManager;
+    
 
     public bool canDoubleJump;
     private bool isGrounded;
@@ -18,6 +19,7 @@ public class playerJump : MonoBehaviour
     void Start()
     {
         playerHalfWidth = spriteRenderer.bounds.extents.x; // Get half the width of the player's spritex`
+        expManager = GameObject.FindGameObjectWithTag("ExpManager").GetComponent<ExpManager>();
     }
 
     void Update()
@@ -109,7 +111,7 @@ public class playerJump : MonoBehaviour
 
     private void DoubleJump()
     {
-        if(levelManager.playerLevel >= 2)
+        if(expManager.playerLevel >= 2)
         {
             Rb2D.linearVelocity = new Vector2(Rb2D.linearVelocity.x, 0f); // Reset vertical velocity before double jump
             Rb2D.AddForce(Vector2.up * doubleJumpForce, ForceMode2D.Impulse);

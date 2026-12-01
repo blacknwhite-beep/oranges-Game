@@ -8,6 +8,7 @@ TagManager:
   - Ground
   - CheckPoint
   - GameOverScript
+  - ExpManager
   layers:
   - Default
   - TransparentFX
