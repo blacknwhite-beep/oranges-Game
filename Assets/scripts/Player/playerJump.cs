@@ -9,7 +9,7 @@ public class playerJump : MonoBehaviour
     [SerializeField] private float doubleJumpForce;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 wallJumpForce = new Vector2(5f, 5f); // Force applied during wall jump
-     public PlayerLevelManager levelManager;
+    public PlayerLevelManager levelManager;
 
     public bool canDoubleJump;
     private bool isGrounded;

@@ -2,12 +2,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections;
+using TMPro;
 
 public class LogicManager : MonoBehaviour
 {
     public GameObject player;
     public int playerLives = 3;
-    public Text livesText;
+    public TMP_Text livesText;
     public GameObject gameOverScreen;
     public GameObject youWinScreen;
     public GameObject livesUi;
