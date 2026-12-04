@@ -23,6 +23,7 @@ public class DroidEnemy_01 : MonoBehaviour
     [SerializeField] private AudioClip gunShot;
 
     float shootTimer;
+    private bool isDead;
 
     public LayerMask playerLayer;
 
@@ -36,17 +37,22 @@ public class DroidEnemy_01 : MonoBehaviour
     private Collider2D bodyCollider;
 
     [Header("Follow (friendly droid)")]
-    [SerializeField] private float followDistance = 1.6f;      // how far behind the player to trail
-    [SerializeField] private float followStopDistance = 0.35f;
+    [SerializeField] private float followDistance = 0.2f;      // ~20 px behind the player at 100 PPU
+    [SerializeField] private float followStopDistance = 0.15f;
     [SerializeField] private float followMaxSpeed = 4f;
     [SerializeField] private float followResponsiveness = 4f;
 
-    [Header("Vertical follow / rocket boost")]
+    [Header("Vertical follow / obstacle jump")]
     [SerializeField] private float verticalFollowOffset = 0f;     // same Y level as the player
-    [SerializeField] private float rocketBoostThreshold = 0.5f;   // how much higher the player must be
-    [SerializeField] private float rocketBoostSpeed = 6f;
-    [SerializeField] private float rocketBoostDuration = 0.45f;
-    private float boostTimer;
+    [SerializeField] private float obstacleJumpImpulse = 7f;
+    [SerializeField] private float obstacleJumpGravity = 16f;
+    [SerializeField] private float obstacleStuckDelay = 0.35f;    // how long it must be blocked first
+    [SerializeField] private float obstacleJumpCooldown = 1f;
+    [SerializeField] private float obstacleProbeExtra = 0.1f;
+    private float stuckTimer;
+    private float nextJumpTime;
+    private bool jumpActive;
+    private float jumpVelocity;
 
     private bool isFriendly;
     private Transform playerTransform;
@@ -100,30 +106,51 @@ public class DroidEnemy_01 : MonoBehaviour
     /// ally (allies are tagged Player). Falls back to the walking direction when
     /// no enemy is in range.
     /// </summary>
+    [System.Obsolete]
     private Vector2 GetAimDirection()
     {
         Vector2 origin = firePoint != null ? (Vector2)firePoint.position : (Vector2)transform.position;
         float bestDist = detectRange;
-        DroidEnemy_01 best = null;
+        Vector2 aimPoint = default;
+        bool found = false;
 
-        foreach (DroidEnemy_01 d in FindObjectsByType<DroidEnemy_01>(FindObjectsSortMode.None))
+        // Any enemy type is a valid target, not just DroidEnemy_01. Allies are
+        // tagged Player and are skipped, as are droids that are already dead.
+        foreach (MonoBehaviour candidate in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
-            if (d == this || d.gameObject.CompareTag("Player")) continue;
-            float dist = Vector2.Distance(origin, d.transform.position);
+            if (candidate == null || candidate.gameObject == gameObject || candidate.CompareTag("Player")) continue;
+
+            bool dead;
+            if (candidate is DroidEnemy_01 droid)
+            {
+                if (droid == this) continue;
+                dead = droid.currentHealth <= 0f;
+            }
+            else if (candidate is Droid01Health h1) dead = h1.IsDead;
+            else if (candidate is Droid02Health h2) dead = h2.IsDead;
+            else if (candidate is Droid03Health h3) dead = h3.IsDead;
+            else if (candidate is DroneHealth drone) dead = drone.IsDead;
+            else continue;
+
+            if (dead) continue;
+
+            float dist = Vector2.Distance(origin, candidate.transform.position);
             if (dist < bestDist)
             {
                 bestDist = dist;
-                best = d;
+                aimPoint = (Vector2)candidate.transform.position + Vector2.up * 0.15f;
+                found = true;
             }
         }
 
-        if (best == null)
+        if (!found)
             return walkDirectionVector.sqrMagnitude > 0f ? walkDirectionVector.normalized : Vector2.right;
 
-        Vector2 aim = (Vector2)best.transform.position + Vector2.up * 0.15f - origin;
+        Vector2 aim = aimPoint - origin;
         return aim.sqrMagnitude < 0.0001f ? Vector2.right : aim.normalized;
     }
 
+    [System.Obsolete]
     public void FireProjectile()
     {
         // 1. Stop immediately if the Inspector slots are empty
@@ -163,6 +190,7 @@ public class DroidEnemy_01 : MonoBehaviour
         audioSource.PlayOneShot(gunShot);
     }
 
+    [System.Obsolete]
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -188,6 +216,7 @@ public class DroidEnemy_01 : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (isDead) return; // stop walking/hovering so the death clip plays undisturbed
         if (isFriendly)
             FollowPlayerAndFace();
         else
@@ -209,16 +238,67 @@ public class DroidEnemy_01 : MonoBehaviour
         float behind = playerFacesLeft ? 1f : -1f;
         float targetX = playerTransform.position.x + behind * followDistance;
         float dx = targetX - rb.position.x;
-        float vx = Mathf.Abs(dx) <= followStopDistance
-            ? 0f
-            : Mathf.Clamp(dx * followResponsiveness, -followMaxSpeed, followMaxSpeed);
+        bool needsToMove = Mathf.Abs(dx) > followStopDistance;
+        float vx = needsToMove
+            ? Mathf.Clamp(dx * followResponsiveness, -followMaxSpeed, followMaxSpeed)
+            : 0f;
         rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
+
+        // Jump only when something actually blocks us from reaching the follow
+        // spot — never just because the player jumped.
+        if (needsToMove && !jumpActive && Time.time >= nextJumpTime && IsBlockedAhead(dx))
+        {
+            stuckTimer += Time.fixedDeltaTime;
+            if (stuckTimer >= obstacleStuckDelay) StartObstacleJump();
+        }
+        else
+        {
+            stuckTimer = 0f;
+        }
 
         if (spriteRenderer == null) return;
         float facing = playerFacesLeft ? -1f : 1f;
         Vector3 s = transform.localScale;
         s.x = Mathf.Abs(s.x) * facing;
         transform.localScale = s;
+    }
+
+    /// <summary>True when a solid obstacle is directly in the direction of travel.</summary>
+    private bool IsBlockedAhead(float dx)
+    {
+        if (bodyCollider == null || Mathf.Abs(dx) < 0.01f) return false;
+
+        Vector2 dir = new Vector2(Mathf.Sign(dx), 0f);
+        Vector2 center = bodyCollider.bounds.center;
+        float reach = bodyCollider.bounds.extents.x + obstacleProbeExtra;
+        float halfH = bodyCollider.bounds.extents.y;
+        float feetY = bodyCollider.bounds.min.y;
+
+        // Probe several heights: a short step can sit entirely below the collider
+        // centre, and a tall wall sits above it. Ignore the floor the droid is
+        // hovering over — that is not an obstacle to climb.
+        float[] heights = { 0f, -halfH * 0.5f, -halfH * 0.9f, halfH * 0.5f };
+        foreach (float h in heights)
+        {
+            RaycastHit2D[] hits = Physics2D.RaycastAll(center + Vector2.up * h, dir, reach);
+            foreach (RaycastHit2D hit in hits)
+            {
+                if (hit.collider == null || hit.collider == bodyCollider) continue;
+                if (hit.point.y <= feetY + 0.1f) continue; // at/below our feet: walkable floor
+                if (hit.collider.CompareTag("Ground") || hit.collider.gameObject.layer == LayerMask.NameToLayer("Wall"))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private void StartObstacleJump()
+    {
+        jumpActive = true;
+        jumpVelocity = obstacleJumpImpulse;
+        nextJumpTime = Time.time + obstacleJumpCooldown;
+        stuckTimer = 0f;
+        SpawnRocketBoost();
     }
 
     /// <summary>
@@ -252,33 +332,30 @@ public class DroidEnemy_01 : MonoBehaviour
 
         if (isFriendly && playerTransform != null)
         {
-            // Follow the player vertically too — in this 2D project "the same level"
-            // is the Y axis. Never sink into the ground below.
+            // An obstacle jump takes over from the normal hover until it lands.
+            if (jumpActive)
+            {
+                jumpVelocity -= obstacleJumpGravity * Time.fixedDeltaTime;
+                if (jumpVelocity <= 0f)
+                {
+                    jumpActive = false;
+                }
+                else
+                {
+                    // Full arc: don't cap it at the player's height, or a low step
+                    // would still block the droid.
+                    float jumpY = rb.position.y + jumpVelocity * Time.fixedDeltaTime;
+                    rb.position = new Vector2(rb.position.x, jumpY);
+                    rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+                    return;
+                }
+            }
+
+            // Follow the player vertically (2D "level" is Y) without jumping —
+            // the rocket is reserved for getting over obstacles.
             targetY = playerTransform.position.y + verticalFollowOffset + bob;
             if (!float.IsNegativeInfinity(groundY))
                 targetY = Mathf.Max(targetY, groundY + hoverHeight - bottomOffsetY + bob);
-
-            // If the player is clearly higher, kick off a short rocket boost from
-            // underneath so the droid visibly rises instead of teleporting up.
-            if (playerTransform.position.y > rb.position.y + rocketBoostThreshold && boostTimer <= 0f)
-            {
-                boostTimer = rocketBoostDuration;
-                SpawnRocketBoost();
-            }
-
-            if (boostTimer > 0f)
-            {
-                boostTimer -= Time.fixedDeltaTime;
-                // Move by position, not by Rigidbody velocity: the droid starts almost
-                // touching the floor, and the physics solver would otherwise cancel
-                // the upward velocity against the ground collider every step.
-                float boostedY = Mathf.MoveTowards(rb.position.y, targetY,
-                    rocketBoostSpeed * Time.fixedDeltaTime);
-                rb.position = new Vector2(rb.position.x, boostedY);
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
-                if (boostedY >= targetY) boostTimer = 0f; // reached the player's level
-                return;
-            }
         }
         else
         {
@@ -334,8 +411,15 @@ public class DroidEnemy_01 : MonoBehaviour
 
     public void Die()
     {
+        if (isDead) return;
+        isDead = true;
+        animator.ResetTrigger("hurt");
         animator.SetTrigger("dead");
+        animator.Play("Droid_Death"); // has the DestroyBot animation event
         GetComponent<Collider2D>().enabled = false;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        // Fallback in case the animation event is missed (e.g. the clip is interrupted).
+        Invoke(nameof(DestroyBot), 1f);
     }
 
 
@@ -346,6 +430,7 @@ public class DroidEnemy_01 : MonoBehaviour
 
     public void TakeHit(float damageRecieved)
     {
+        if (isDead) return;
         animator.SetTrigger("hurt");
         currentHealth -= damageRecieved;
         if (currentHealth <= 0)
@@ -362,7 +447,16 @@ public class DroidEnemy_01 : MonoBehaviour
 
         GetDistanceFromGround();
 
-
+        // Only the player passes through the friendly droid. This is a per-pair
+        // ignore, so ground, enemies, walls and projectiles still collide normally.
+        if (isFriendly && playerTransform != null)
+        {
+            Collider2D[] allyColliders = GetComponents<Collider2D>();
+            Collider2D[] playerColliders = playerTransform.GetComponentsInChildren<Collider2D>();
+            foreach (Collider2D allyCol in allyColliders)
+                foreach (Collider2D playerCol in playerColliders)
+                    Physics2D.IgnoreCollision(allyCol, playerCol, true);
+        }
     }
 
 
@@ -373,6 +467,7 @@ public class DroidEnemy_01 : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (isDead) return; // don't fire again and interrupt the death animation
         cooldownTimer -= Time.deltaTime;
         shootTimer -= Time.deltaTime;
         if (shootTimer <= 0f)

@@ -17,6 +17,10 @@ public class playerJump : MonoBehaviour
 
     void Start()
     {
+        // The level manager isn't assigned in every scene; wire it up when present.
+        if (levelManager == null)
+            levelManager = FindAnyObjectByType<PlayerLevelManager>();
+
         playerHalfWidth = spriteRenderer.bounds.extents.x; // Get half the width of the player's spritex`
     }
 
@@ -121,7 +125,7 @@ public class playerJump : MonoBehaviour
 
     private void DoubleJump()
     {
-        if(levelManager.playerLevel >= 2)
+        if (levelManager != null && levelManager.playerLevel >= 2)
         {
             Rb2D.linearVelocity = new Vector2(Rb2D.linearVelocity.x, 0f); // Reset vertical velocity before double jump
             Rb2D.AddForce(Vector2.up * doubleJumpForce, ForceMode2D.Impulse);

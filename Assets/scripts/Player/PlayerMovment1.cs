@@ -9,6 +9,7 @@ public class PlayerMovment1 : MonoBehaviour
     [SerializeField] public float speed = 5f;
     [SerializeField] private Animator _animator;
     [SerializeField] private ParticleSystem dustParticles;
+
     
     // Stores the X and Y distances the player will move in a single frame
     private Vector2 movement;

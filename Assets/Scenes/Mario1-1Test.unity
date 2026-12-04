@@ -14364,6 +14364,63 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1796647400}
   m_SourcePrefab: {fileID: 100100000, guid: 253176f3eefb20e4abd2975499770f1f, type: 3}
+--- !u!1001 &1324147077
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 382932483777984626, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_Name
+      value: DroidEnemy02
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.5716629
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.9212847
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766188445801749413, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b16d06d2f8ed13a429086ddc16b73eed, type: 3}
 --- !u!1001 &1356260656
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14514,22 +14571,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 80e43c90239a591448263f8af28ba29f, type: 3}
---- !u!1 &1383364063 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8129904289838957680, guid: 9081bebedd14808419cbd02ad1dca578, type: 3}
-  m_PrefabInstance: {fileID: 1711449962}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1383364064 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1983604630324148172, guid: 9081bebedd14808419cbd02ad1dca578, type: 3}
-  m_PrefabInstance: {fileID: 1711449962}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1383364063}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
 --- !u!1 &1391668786
 GameObject:
   m_ObjectHideFlags: 0
@@ -14559,12 +14600,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dad6647fe21c2bd4684d441c2a92079d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LogicManager
-  playerScore: 0
-  scoreText: {fileID: 1383364064}
+  player: {fileID: 0}
+  playerLives: 3
+  livesText: {fileID: 0}
   gameOverScreen: {fileID: 241638587}
   youWinScreen: {fileID: 627827263}
-  scoreUi: {fileID: 1383364063}
-  plJump: {fileID: 0}
+  livesUi: {fileID: 0}
 --- !u!4 &1391668788
 Transform:
   m_ObjectHideFlags: 0
@@ -15550,6 +15591,8 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 0
+  groundSpawnOffset: 0.5
+  groundProbeDistance: 50
 --- !u!1001 &1843582219
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16418,3 +16461,4 @@ SceneRoots:
   - {fileID: 424119573}
   - {fileID: 1477539030}
   - {fileID: 665607128}
+  - {fileID: 1324147077}
