@@ -13,6 +13,7 @@ public class Droid02Movement : MonoBehaviour
     [Header("Movement")]
     public float walkSpeed = 2f;
     public float stopDistance = 1f;
+    public float spawnChaseTime = 5f;   // how long it chases right after spawning
     public float loseTargetDelay = 0.75f;
     private Transform lastTarget;
 
@@ -21,6 +22,7 @@ public class Droid02Movement : MonoBehaviour
     [SerializeField] private GameObject SmokePrefab;
     [SerializeField] private float smokeInterval = 0.25f;
     [SerializeField] private Vector2 smokeOffset = new Vector2(0f, -0.4f);
+    [SerializeField] private float smokeLifetime = 0.5f;   // length of the smoke animation
     private float smokeTimer;
 
 
@@ -37,6 +39,13 @@ public class Droid02Movement : MonoBehaviour
         anim = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            lastTarget = player.transform;
+            lostTimer = spawnChaseTime;
+        }
 
     }
 
@@ -93,6 +102,8 @@ public class Droid02Movement : MonoBehaviour
             Vector3 pos = transform.position + new Vector3(-moveDir * smokeOffset.x * side, smokeOffset.y, 0f);
 
             GameObject smoke = Instantiate(SmokePrefab, pos, Quaternion.identity);
+            Destroy(smoke, smokeLifetime);   // set this to the smoke clip's length
+
 
             var smokeSr = smoke.GetComponent<SpriteRenderer>();
             if (smokeSr != null) smokeSr.flipX = moveDir > 0;
