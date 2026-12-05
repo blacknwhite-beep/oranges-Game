@@ -36,11 +36,17 @@ public class DroneHealth : MonoBehaviour
         if (IsDead) return;
         IsDead = true;
 
-        if (anim != null) anim.SetTrigger("Death");
+        if (anim != null)
+        {
+            anim.SetTrigger("Death");
+            anim.Play("Drone1_Death"); // bypass the exit-time-gated transition
+        }
         if (col != null) col.enabled = false;
         if (movement != null) movement.enabled = false;   // stop detecting and chasing
 
-        Invoke(nameof(Explode), deathDelay);
+        // Drone1_Death is 0.35 s and loops; the prefab's 0.5 s delay made it loop
+        // before exploding. Play the clip once, then remove the drone.
+        Invoke(nameof(Explode), Mathf.Min(deathDelay, 0.35f));
 
         if (col == null)
             Debug.LogWarning("DroneHealth: Drone_Enemy has no Collider2D, so the player can't hit it.", this);

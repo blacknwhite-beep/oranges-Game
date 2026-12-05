@@ -114,6 +114,31 @@ public class PlayerAttack : MonoBehaviour
                 damageDelivered = true;
                 Debug.Log($"Hit {enemy.name} for {damageToDeal} damage.");
             }
+            else if (enemy.GetComponent<Droid01Health>() is Droid01Health droid01)
+            {
+                droid01.TakeHit(damageToDeal);
+                damageDelivered = true;
+                Debug.Log($"Hit {enemy.name} for {damageToDeal} damage.");
+            }
+            else if (enemy.GetComponent<Droid02Health>() is Droid02Health droid02)
+            {
+                droid02.TakeHit(damageToDeal);
+                damageDelivered = true;
+                Debug.Log($"Hit {enemy.name} for {damageToDeal} damage.");
+            }
+            else if (enemy.GetComponent<Droid03Health>() is Droid03Health droid03)
+            {
+                droid03.TakeHit(damageToDeal);
+                damageDelivered = true;
+                Debug.Log($"Hit {enemy.name} for {damageToDeal} damage.");
+            }
+            else if (enemy.GetComponent<DroneHealth>() is DroneHealth drone)
+            {
+                // DroneHealth takes an int; round instead of truncating fractional damage.
+                drone.TakeDamage(Mathf.RoundToInt(damageToDeal));
+                damageDelivered = true;
+                Debug.Log($"Hit {enemy.name} for {damageToDeal} damage.");
+            }
         }
 
         if (damageDelivered)

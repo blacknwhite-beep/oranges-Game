@@ -99,10 +99,23 @@ public class PlayerHealth : MonoBehaviour
         isInvincible = false;
     }
 
+    // Several enemy prefabs are Untagged, so identify them by their health
+    // component instead of by tag. The friendly droid is tagged Player and is
+    // deliberately excluded (and doesn't collide with the player anyway).
+    private bool IsEnemyObject(GameObject go)
+    {
+        if (go == null || go.CompareTag("Player")) return false;
+        return go.GetComponent<DroidEnemy_01>() != null
+            || go.GetComponent<Droid01Health>() != null
+            || go.GetComponent<Droid02Health>() != null
+            || go.GetComponent<Droid03Health>() != null
+            || go.GetComponent<DroneHealth>() != null;
+    }
+
     // Instantly kill enemies if using standard physical colliders
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isInvincible && collision.gameObject.CompareTag("Enemy"))
+        if (isInvincible && IsEnemyObject(collision.gameObject))
         {
             Destroy(collision.gameObject);
         }
@@ -111,7 +124,7 @@ public class PlayerHealth : MonoBehaviour
     // Instantly kill enemies if using trigger colliders
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (isInvincible && collision.gameObject.CompareTag("Enemy"))
+        if (isInvincible && IsEnemyObject(collision.gameObject))
         {
             Destroy(collision.gameObject);
         }
