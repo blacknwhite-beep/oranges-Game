@@ -9,7 +9,8 @@ public class playerJump : MonoBehaviour
     [SerializeField] private float doubleJumpForce;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 wallJumpForce = new Vector2(5f, 5f); // Force applied during wall jump
-     public PlayerLevelManager levelManager;
+    public ExpManager expManager;
+    
 
     public bool canDoubleJump;
     private bool isGrounded;
@@ -17,11 +18,8 @@ public class playerJump : MonoBehaviour
 
     void Start()
     {
-        // The level manager isn't assigned in every scene; wire it up when present.
-        if (levelManager == null)
-            levelManager = FindAnyObjectByType<PlayerLevelManager>();
-
         playerHalfWidth = spriteRenderer.bounds.extents.x; // Get half the width of the player's spritex`
+        expManager = GameObject.FindGameObjectWithTag("ExpManager").GetComponent<ExpManager>();
     }
 
     void Update()
@@ -37,10 +35,10 @@ public class playerJump : MonoBehaviour
 
     private void Jump()
     {
+        playerMovementState.SetMoveState(PlayerMovementState.MovementState.Jump);
         if (isGrounded)
         {
             // Standard Ground Jump
-            playerMovementState.SetMoveState(PlayerMovementState.MovementState.Jump);
             Rb2D.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
             canDoubleJump = true;
             _animator.SetBool("isJumping", true);
@@ -52,16 +50,13 @@ public class playerJump : MonoBehaviour
             // Wall Jump Check (prioritized over double jump if next to a wall)
             if (direction != 0)
             {
-                playerMovementState.SetMoveState(PlayerMovementState.MovementState.Jump);
                 wallJump(direction);
             }
-            // Double Jump Check (DoubleJump sets the state itself)
+            // Double Jump Check
             else if (canDoubleJump)
             {
                 DoubleJump();
             }
-            // No valid jump: do NOT play the Jump animation. Setting the state here
-            // used to strand the character in the falling pose on top of an enemy.
         }
     }
 
@@ -73,15 +68,6 @@ public class playerJump : MonoBehaviour
             // Tells the Animator the player has landed
             _animator.SetBool("isJumping", false);
             isGrounded = true;
-        }
-
-        // Enemies are not tagged "Ground", so landing on one used to leave the
-        // Jump animation running. Any solid contact while descending counts as a
-        // landing for the animation; jump physics still only use the Ground tag.
-        if (Rb2D.linearVelocity.y <= 0f)
-        {
-            _animator.SetBool("isJumping", false);
-            playerMovementState.NotifyLanded();
         }
     }
 
@@ -125,7 +111,7 @@ public class playerJump : MonoBehaviour
 
     private void DoubleJump()
     {
-        if (levelManager != null && levelManager.playerLevel >= 2)
+        if(expManager.playerLevel >= 2)
         {
             Rb2D.linearVelocity = new Vector2(Rb2D.linearVelocity.x, 0f); // Reset vertical velocity before double jump
             Rb2D.AddForce(Vector2.up * doubleJumpForce, ForceMode2D.Impulse);

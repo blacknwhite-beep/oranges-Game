@@ -9,6 +9,7 @@ TagManager:
   - Enemy
   - CheckPoint
   - GameOverScript
+  - ExpManager
   layers:
   - Default
   - TransparentFX
@@ -18,7 +19,7 @@ TagManager:
   - UI
   - Wall
   - Enemy
-  - 
+  - Background
   - 
   - 
   - 
