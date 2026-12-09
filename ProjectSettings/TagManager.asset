@@ -6,6 +6,7 @@ TagManager:
   tags:
   - LogicManager
   - Ground
+  - Enemy
   - CheckPoint
   - GameOverScript
   - ExpManager
@@ -43,12 +44,13 @@ TagManager:
   - 
   - 
   m_SortingLayers:
-  - name: background
-    uniqueID: 1725612119
-    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: background
+    uniqueID: 1725612119
+    locked: 0
   m_RenderingLayers:
   - Default
+  - background
   m_MigratedRenderPipelines: []
