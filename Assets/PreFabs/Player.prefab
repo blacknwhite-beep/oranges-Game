@@ -210,6 +210,8 @@ MonoBehaviour:
   doubleJumpForce: 10
   spriteRenderer: {fileID: 4245029862458776833}
   wallJumpForce: {x: 5, y: 5}
+  expManager: {fileID: 0}
+  canDoubleJump: 0
 --- !u!114 &845502533090565419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2673,12 +2675,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dad6647fe21c2bd4684d441c2a92079d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LogicManager
-  playerScore: 0
-  scoreText: {fileID: 0}
+  player: {fileID: 0}
+  playerLives: 3
+  livesText: {fileID: 0}
   gameOverScreen: {fileID: 3644494930515279600, guid: b0d3d9ca5b99c934c856dac73463fd45, type: 3}
   youWinScreen: {fileID: 2958480799593998321, guid: 4f38f21f53873b946b170b5c1031535f, type: 3}
-  scoreUi: {fileID: 8852940273163490451, guid: d522b850108f58049a90ab278e85fe59, type: 3}
-  plJump: {fileID: 0}
+  livesUi: {fileID: 0}
 --- !u!1 &5604991182438480142
 GameObject:
   m_ObjectHideFlags: 0
