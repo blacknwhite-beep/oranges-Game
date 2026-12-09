@@ -1,17 +1,15 @@
 using UnityEngine;
+using MS = Droid03MovementState.MovementState;
 
 public class Droid03Attack : MonoBehaviour
 {
-    private Animator anim;
-    private Droid03Movement movement;
     private Droid03Health health;
-    private string currentState;
-
-    
-
+    private Droid03MovementState state;
+    private SpriteRenderer sr;
+    private Transform attackTarget;
 
     [Header("Shoot Zone")]
-    public DetectionZone shootZone;   // can be the same DetectionZone as movement, or a separate one
+    public DetectionZone shootZone;
 
     [Header("Shooting")]
     public float shootCooldown = 2f;
@@ -22,24 +20,18 @@ public class Droid03Attack : MonoBehaviour
     public GameObject projectilePrefab;
     public Transform firePoint;
 
-    void ChangeState(string newState)
-    {
-        if (currentState == newState) return;   // already playing it
-        anim.Play(newState);
-        currentState = newState;
-    }
+    
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        anim = GetComponent<Animator>();
-        movement = GetComponent<Droid03Movement>();
         health = GetComponent<Droid03Health>();
-
+        state = GetComponent<Droid03MovementState>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
-    private Transform attackTarget;   // add this with your other fields
+    
 
     void Update()
     {
@@ -47,22 +39,23 @@ public class Droid03Attack : MonoBehaviour
         if (health != null && health.IsDead) return;
 
         if (shootZone.PlayerDetected && shootZone.Target != null && Time.time >= nextShootTime)
-        {
             StartAttack(shootZone.Target);
-        }
     }
 
     void StartAttack(Transform target)
     {
+        if (!state.RequestState(MS.Attack)) return;   // busy (hurt, countdown, dead) -> try again next frame
+
         nextShootTime = Time.time + shootCooldown;
-        attackTarget = target;                 // remember who we're shooting at
-        anim.Play("Droid03Attack", 0, 0f);     // just play the animation, no bullet yet
+        attackTarget = target;
+        sr.flipX = target.position.x > transform.position.x;   // face the target
+
     }
 
     // Called by the Animation Event, so it must be PUBLIC
     public void FireProjectile()
     {
-        if (health != null && health.IsDead) return;
+        if (state.currentMovementState != MS.Attack) return;   // attack got interrupted
 
         if (projectilePrefab == null || firePoint == null)
         {
@@ -70,13 +63,9 @@ public class Droid03Attack : MonoBehaviour
             return;
         }
 
-        // Aim at the target if we still have one, otherwise shoot the way we're facing
-        float dir;
-        dir = GetComponent<SpriteRenderer>().flipX ? 1f : -1f;
-        if (attackTarget != null)
-            dir = Mathf.Sign(attackTarget.position.x - firePoint.position.x);
-        else
-            dir = GetComponent<SpriteRenderer>().flipX ? -1f : 1f;
+        float dir = attackTarget != null
+            ? Mathf.Sign(attackTarget.position.x - firePoint.position.x)
+            : (sr.flipX ? 1f : -1f);   // flipX = facing right, matching Droid03Movement
 
         GameObject p = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
 
