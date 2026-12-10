@@ -4,6 +4,7 @@ using MS = Droid03MovementState.MovementState;
 public class Droid03Health : MonoBehaviour
 {
     private Droid03MovementState state;
+    public GameObject expItem;
 
     [Header("Health")]
     public float currentHealth = 50f;
@@ -39,6 +40,10 @@ public class Droid03Health : MonoBehaviour
         if (attack != null) attack.enabled = false;
         Collider2D col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
+
+        // Spawn the EXP item at the enemy's position
+        Vector3 expSpawnPoint = transform.position + new Vector3(0, 0.5f, 0); // Adjust the offset as needed
+        Instantiate(expItem, expSpawnPoint, Quaternion.identity);
 
         Invoke(nameof(DestroyAfterDeath), 0.4f); // Droid03Death clip is 0.35 s
 

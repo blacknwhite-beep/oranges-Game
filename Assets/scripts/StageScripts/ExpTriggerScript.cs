@@ -22,6 +22,8 @@ public class ExpTriggerScript : MonoBehaviour
 
             expManager.levelUp();
             Debug.Log("Level Up Check Called");
+
+            Destroy(gameObject);
         }
     }
 }

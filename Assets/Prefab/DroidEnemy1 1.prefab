@@ -175,13 +175,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7003546223dab54abbba439e3aa5dce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  groundLayer:
+  walkSpeed: 2
+  expItem: {fileID: 2858013440291063686, guid: ed7bea31ee0201a47bada794c97e1962, type: 3}
+  currentHealth: 50
+  projectilePrefab: {fileID: 0}
+  firePoint: {fileID: 0}
+  shootCooldown: 2
+  detectRange: 6
+  shootInterval: 2
+  audioSource: {fileID: 0}
+  gunShot: {fileID: 0}
+  playerLayer:
     serializedVersion: 2
     m_Bits: 0
-  walkSpeed: 2
-  stopDistance: 3
-  loseTargetDelay: 0.75
-  detectionZone: {fileID: 4845312618988789052}
+  hoverEnabled: 1
+  hoverHeight: 0.25
+  hoverBobAmplitude: 0.04
+  hoverBobFrequency: 2
+  hoverSpeed: 4
+  groundProbeDistance: 30
+  followDistance: 0.2
+  followStopDistance: 0.15
+  followMaxSpeed: 4
+  followResponsiveness: 4
+  verticalFollowOffset: 0
+  obstacleJumpImpulse: 7
+  obstacleJumpGravity: 16
+  obstacleStuckDelay: 0.35
+  obstacleJumpCooldown: 1
+  obstacleProbeExtra: 0.1
 --- !u!114 &2242117790264550179
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -289,17 +311,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 901a1e9f1e040cf42b15dc3496eb1918, type: 3}
---- !u!114 &4845312618988789052 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 948784857113813085, guid: 901a1e9f1e040cf42b15dc3496eb1918, type: 3}
-  m_PrefabInstance: {fileID: 5626333950847925601}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1ec99786d2ea394ba11e46359878842, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
 --- !u!4 &7516697725270413488 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2757447802567552465, guid: 901a1e9f1e040cf42b15dc3496eb1918, type: 3}
