@@ -86,7 +86,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: -966606261123996786, guid: d264d95fb8b31274ea84b60eda8395be, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -176,16 +176,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   walkSpeed: 5
-  stopDistance: 3
-  detectionZone: {fileID: 0}
+  expItem: {fileID: 0}
+  currentHealth: 50
   projectilePrefab: {fileID: 6279713842681430938, guid: 4e9fb57004a91724e95025c69d40f540, type: 3}
   firePoint: {fileID: 7582972437984406963}
+  shootCooldown: 2
+  detectRange: 6
   shootInterval: 2
+  audioSource: {fileID: 0}
+  gunShot: {fileID: 0}
   playerLayer:
     serializedVersion: 2
     m_Bits: 8
+  hoverEnabled: 1
+  hoverHeight: 0.25
+  hoverBobAmplitude: 0.04
+  hoverBobFrequency: 2
+  hoverSpeed: 4
+  groundProbeDistance: 30
+  followDistance: 0.2
+  followStopDistance: 0.15
+  followMaxSpeed: 4
+  followResponsiveness: 4
+  verticalFollowOffset: 0
+  obstacleJumpImpulse: 7
+  obstacleJumpGravity: 16
+  obstacleStuckDelay: 0.35
+  obstacleJumpCooldown: 1
+  obstacleProbeExtra: 0.1
 --- !u!114 &1658012896165467845
-MonoBehavior:
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -195,7 +215,7 @@ MonoBehavior:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: accbed1071bfba047804a61d0fae0329, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TouchingDirections
+  m_EditorClassIdentifier: 
   contactFilter:
     useTriggers: 0
     useLayerMask: 0
