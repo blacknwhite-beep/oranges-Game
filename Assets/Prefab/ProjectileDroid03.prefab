@@ -194,4 +194,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Droid03Damage
   DestroyTime: 3
-  damageAmount: 3
+  damageAmount: 1
