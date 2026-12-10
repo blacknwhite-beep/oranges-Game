@@ -10,6 +10,7 @@ public class DroidEnemy_01 : MonoBehaviour
     Rigidbody2D rb;
     TouchingDirections touchingDirections;
     Animator animator;
+    public GameObject expItem;
 
     public float currentHealth = 50f;
 
@@ -418,6 +419,12 @@ public class DroidEnemy_01 : MonoBehaviour
         animator.Play("Droid_Death"); // has the DestroyBot animation event
         GetComponent<Collider2D>().enabled = false;
         if (rb != null) rb.linearVelocity = Vector2.zero;
+
+        
+        // Spawn the EXP item at the enemy's position
+        Vector3 expSpawnPoint = transform.position + new Vector3(0, 0.5f, 0); // Adjust the offset as needed
+        Instantiate(expItem, expSpawnPoint, Quaternion.identity);
+
         // Fallback in case the animation event is missed (e.g. the clip is interrupted).
         Invoke(nameof(DestroyBot), 1f);
     }

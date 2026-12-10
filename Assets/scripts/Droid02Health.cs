@@ -3,6 +3,7 @@ using UnityEngine;
 public class Droid02Health : MonoBehaviour
 {
     private Animator anim;
+    public GameObject expItem;
 
     [Header("Health")]
     public float currentHealth = 50f;
@@ -20,6 +21,10 @@ public class Droid02Health : MonoBehaviour
         // The controller's Death transition has an exit-time gate and can be
         // missed, so play the death state directly as well.
         anim.Play("Droid02DeathAnime");
+
+        // Spawn the EXP item at the enemy's position
+        Vector3 expSpawnPoint = transform.position + new Vector3(0, 0.5f, 0); // Adjust the offset as needed
+        Instantiate(expItem, expSpawnPoint, Quaternion.identity);
 
         // Stop the movement script and collider so nothing interrupts the clip or
         // leaves a corpse that still blocks bullets.
