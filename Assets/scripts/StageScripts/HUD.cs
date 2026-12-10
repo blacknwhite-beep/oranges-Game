@@ -8,11 +8,16 @@ public class HUD : MonoBehaviour
     private int maxHealth;
     private void SetupHealthBar(GameObject player)
     {
+        if (healthBar == null || healthBar.targetGraphic == null || player == null) return;
+        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerHealth == null) return;
+
         healthBar.value = healthBar.maxValue;
-        maxHealth = player.GetComponent<PlayerHealth>().maxHealth;
+        maxHealth = playerHealth.maxHealth;
     }
     private void UpdateHealthBar(int currentHealth)
     {
+        if (healthBar == null || healthBar.targetGraphic == null || maxHealth <= 0) return;
         healthBar.value = (float)currentHealth / maxHealth;
         healthBar.value = Mathf.Clamp01(healthBar.value);
     }
@@ -22,8 +27,6 @@ public class HUD : MonoBehaviour
         GameController.OnPlayerSpawned += SetupHealthBar;
         PlayerHealth.OnPlayerTakeDamage += UpdateHealthBar;
     }
-
-
 
     private void OnDisable()
     {
