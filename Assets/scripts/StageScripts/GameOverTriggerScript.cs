@@ -5,11 +5,14 @@ public class GameOverTriggerScript : MonoBehaviour
     public LogicManager logic;
     public GameObject spawnPoint;
     public GameObject updatedSpawnPoint = null;
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         logic = GameObject.FindGameObjectWithTag("LogicManager").GetComponent<LogicManager>();
+        
+
     }
 
     // Update is called once per frame
@@ -45,9 +48,15 @@ public class GameOverTriggerScript : MonoBehaviour
         Debug.Log("Player Respawn Triggered");
         logic.updateLives(1);
 
+        PlayerHealth playerHealth = logic.player.GetComponent<PlayerHealth>();
+        playerHealth.currentHealth = playerHealth.maxHealth; // Reset player's health to max health
+
         if (updatedSpawnPoint != null)
         {
+
             logic.player.transform.position = updatedSpawnPoint.transform.position;  //spawn here if the spawn point has been updated
+            
+            
         }
         else
         {

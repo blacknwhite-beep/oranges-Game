@@ -46,6 +46,9 @@ public class ExpManager : MonoBehaviour
             playerAttack.attack3Damage = 25f;
             playerCurrentLevel.text = playerLevel.ToString();
             playerHealthScript.currentHealth += 5;
+            playerHealthScript.maxHealth += 5;
+
+
 
             playerEXP = 0; // Reset playerEXP to 0 after leveling up
             expToNextLevel = 3; // Set the new threshold for leveling up to level 2
@@ -63,6 +66,7 @@ public class ExpManager : MonoBehaviour
             playerJumpScript.canDoubleJump = true;
             playerCurrentLevel.text = playerLevel.ToString();
             playerHealthScript.currentHealth += 5;
+            playerHealthScript.maxHealth += 5;
 
             playerEXP = 0; // Reset playerEXP to 0 after leveling up
             expToNextLevel = 5; // Set the new threshold for leveling up to level 3
@@ -79,6 +83,7 @@ public class ExpManager : MonoBehaviour
             playerAttack.attack3Damage = 35f;
             playerCurrentLevel.text = playerLevel.ToString();
             playerHealthScript.currentHealth += 10;
+            playerHealthScript.maxHealth += 10;
 
         }
        
