@@ -10,9 +10,9 @@ public class PlayerAttack : MonoBehaviour
     private float comboResetTime = 2.5f; // Time in seconds to reset the combo if no further attacks are made
 
     [Header ("Attack Settings")]
-    [SerializeField] private float attack1Damage = 10f;
-    [SerializeField] private float attack2Damage = 15f;
-    [SerializeField] private float attack3Damage = 20f;
+    [SerializeField] public float attack1Damage = 10f;
+    [SerializeField] public float attack2Damage = 15f;
+    [SerializeField] public float attack3Damage = 20f;
     [Header("Hit Feedback")]
     [SerializeField] private float hitStopDuration = 0.12f;
     [SerializeField, Range(0f, 1f)] private float comboHitVolume = 1f;

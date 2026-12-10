@@ -264,6 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4799ff4c0cfe4724d8c6ac291c552eec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  expItem: {fileID: 2858013440291063686, guid: ed7bea31ee0201a47bada794c97e1962, type: 3}
   currentHealth: 50
 --- !u!114 &2786920163569162251
 MonoBehaviour:

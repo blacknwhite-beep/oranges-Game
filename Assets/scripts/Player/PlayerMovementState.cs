@@ -218,7 +218,7 @@ public class PlayerMovementState : MonoBehaviour
             //logic.gameOver();
             //logic.Invoke("gameOver", 1.5f);
         }
-        Destroy(gameObject, 1.5f);
+        //Destroy(gameObject, 1.5f);
     }
     public void HandleClimb()
     {

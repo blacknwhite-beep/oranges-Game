@@ -6,8 +6,8 @@ using static PlayerMovementState;
 public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private int health = 10;
-    public int currentHealth { get; private set; }
-    public int maxHealth { get; private set; }
+    public int currentHealth { get;  set; }
+    public int maxHealth { get;  set; }
     public static Action<int> OnPlayerTakeDamage;
     public HealthBar healthBar;
 

@@ -8,6 +8,8 @@ public class ExpManager : MonoBehaviour
     public GameObject player;
     public PlayerMovment1 playerMovementScript;
     public playerJump playerJumpScript;
+    public PlayerAttack playerAttack;
+    public PlayerHealth playerHealthScript;
     [SerializeField] public int playerLevel = 0;
     [SerializeField] public int playerEXP = 0;
     [SerializeField] public int expToNextLevel = 2;
@@ -36,8 +38,14 @@ public class ExpManager : MonoBehaviour
         {
             Debug.Log("Player is lv 1");
             playerLevel++;
+
+            //adjust stats for level 1
             playerMovementScript.speed = 10f;
+            playerAttack.attack1Damage = 15f;
+            playerAttack.attack2Damage = 20f;
+            playerAttack.attack3Damage = 25f;
             playerCurrentLevel.text = playerLevel.ToString();
+            playerHealthScript.currentHealth += 5;
 
             playerEXP = 0; // Reset playerEXP to 0 after leveling up
             expToNextLevel = 3; // Set the new threshold for leveling up to level 2
@@ -46,9 +54,15 @@ public class ExpManager : MonoBehaviour
         {
             Debug.Log("Player is lv 2");
             playerLevel++;
+
+            //Adjust stats for level 2
             playerMovementScript.speed = 12f;
+            playerAttack.attack1Damage = 20f;
+            playerAttack.attack2Damage = 25f;
+            playerAttack.attack3Damage = 30f;
             playerJumpScript.canDoubleJump = true;
             playerCurrentLevel.text = playerLevel.ToString();
+            playerHealthScript.currentHealth += 5;
 
             playerEXP = 0; // Reset playerEXP to 0 after leveling up
             expToNextLevel = 5; // Set the new threshold for leveling up to level 3
@@ -57,10 +71,15 @@ public class ExpManager : MonoBehaviour
         {
             Debug.Log("Player is lv 3");
             playerLevel++;
-            playerMovementScript.speed = 15f;
-            playerCurrentLevel.text = playerLevel.ToString();
 
-            
+            //adhust stats for level 3
+            playerMovementScript.speed = 15f;
+            playerAttack.attack1Damage = 25f;
+            playerAttack.attack2Damage = 30f;
+            playerAttack.attack3Damage = 35f;
+            playerCurrentLevel.text = playerLevel.ToString();
+            playerHealthScript.currentHealth += 10;
+
         }
        
         
