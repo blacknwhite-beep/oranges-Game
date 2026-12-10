@@ -201,9 +201,22 @@ public class PlayerMovementState : MonoBehaviour
         }
 
         LogicManager logic = FindAnyObjectByType<LogicManager>();
+        GameOverTriggerScript gameOverScript = FindAnyObjectByType<GameOverTriggerScript>();
         if (logic != null)
         {
-            logic.Invoke("gameOver", 1.5f);
+            Debug.Log("Calling gameOver() from PlayerMovementState.HandleDeath()");
+            if (logic.playerLives <= 0)
+            {
+                gameOverScript.ActivateGameOverScreen();
+
+            }
+            else if (logic.playerLives > 0)
+            {
+                gameOverScript.Respawn();
+            }
+
+            //logic.gameOver();
+            //logic.Invoke("gameOver", 1.5f);
         }
         Destroy(gameObject, 1.5f);
     }
