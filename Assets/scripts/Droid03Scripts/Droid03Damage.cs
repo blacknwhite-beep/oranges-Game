@@ -7,6 +7,7 @@ public class Droid03Damage : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private Collider2D col;
+    private bool hasHit;
 
     void Awake()
     {
@@ -33,31 +34,20 @@ public class Droid03Damage : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Detection zones are sensors, not physical targets. In particular, the
-        // player's DetectionZone is tagged Player and must not stop the bullet.
+        Debug.Log($"[DroidProjectile] touched '{other.name}' tag={other.tag} layer={LayerMask.LayerToName(other.gameObject.layer)} trigger={other.isTrigger}");
+        if (hasHit) return;
         if (other.GetComponent<DetectionZone>() != null) return;
 
-        Debug.Log($"[DroidProjectile] Trigger with '{other.name}' (tag: {other.tag}, layer: {other.gameObject.layer}) at {transform.position}");
+        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
+        bool hitGround = other.CompareTag("Ground") || other.gameObject.layer == LayerMask.NameToLayer("Ground");
+        if (player == null && !hitGround) return;   // friendly droid, other enemies, etc. -> fly through
 
-        if (other.CompareTag("Player") || other.gameObject.layer == LayerMask.NameToLayer("Ground"))
-        {
-            // 2. If the object hit was the Player, apply the damage
-            if (other.CompareTag("Player"))
-            {
-                // NOTE: Change 'PlayerHealth' to the exact name of the script on your Player that holds TakeDamage()
-                var player = other.GetComponent<PlayerHealth>();
-                if (player != null)
-                {
-                    player.TakeDamage(damageAmount);
-                }
-            }
+        hasHit = true;
+        if (player != null) player.TakeDamage(damageAmount);   // PlayerHealth handles invincibility, Hurt and Death
 
-            // 3. Stop the bullet and trigger the explosion animation
-            rb.linearVelocity = Vector2.zero;
-            col.enabled = false;
-            CancelInvoke();
-            animator.SetTrigger("isHit");
-        }
+        rb.linearVelocity = Vector2.zero;
+        col.enabled = false;
+        animator.SetTrigger("isHit");
     }
 
     public void OnImpactFinished()
