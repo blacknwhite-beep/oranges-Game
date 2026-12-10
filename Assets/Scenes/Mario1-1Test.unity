@@ -13184,11 +13184,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5757298598115669505, guid: 3a996fa9b53785c4e890273f0dd106be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.650384
+      value: 27.7
       objectReference: {fileID: 0}
     - target: {fileID: 5757298598115669505, guid: 3a996fa9b53785c4e890273f0dd106be, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.9560825
+      value: -0.2
       objectReference: {fileID: 0}
     - target: {fileID: 5757298598115669505, guid: 3a996fa9b53785c4e890273f0dd106be, type: 3}
       propertyPath: m_LocalPosition.z
@@ -13516,6 +13516,7 @@ MonoBehaviour:
   FollowSpeed: 2
   target: {fileID: 345006931}
   cameraHieghtY: 1
+  cameraHieghtY: 1
 --- !u!1 &627827263
 GameObject:
   m_ObjectHideFlags: 0
@@ -13679,10 +13680,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 109211864283870597, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
-      propertyPath: spawnerPrefab
-      value: 
-      objectReference: {fileID: 5906901497846682578, guid: c45c1bb2df8002742b98f5f7846eb505, type: 3}
+    - target: {fileID: 2900349070210051752, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 5571366874829426775, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
       propertyPath: m_LocalPosition.x
       value: 36.62
@@ -13723,17 +13724,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7639669400965334399, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
-      propertyPath: m_LightVolumeEnabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7639669400965334399, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
-      propertyPath: m_LightVolumeIntensity
-      value: 0.24
-      objectReference: {fileID: 0}
     - target: {fileID: 8081610423717514434, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
       propertyPath: m_Name
       value: Drone_Enemy
+      objectReference: {fileID: 0}
+    - target: {fileID: 8081610423717514434, guid: 8ba6f6731dbcf024a858746cd0d89270, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16014,11 +16011,11 @@ PrefabInstance:
       objectReference: {fileID: 904127051}
     - target: {fileID: 3821266685991961736, guid: e11e85c322228fd479986a7ca624d592, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7.827021
+      value: 27.7
       objectReference: {fileID: 0}
     - target: {fileID: 3821266685991961736, guid: e11e85c322228fd479986a7ca624d592, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.4157944
+      value: 2.4
       objectReference: {fileID: 0}
     - target: {fileID: 3821266685991961736, guid: e11e85c322228fd479986a7ca624d592, type: 3}
       propertyPath: m_LocalPosition.z

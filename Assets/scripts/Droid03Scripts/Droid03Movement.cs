@@ -1,59 +1,44 @@
 using UnityEngine;
+using MS = Droid03MovementState.MovementState;
+
 
 public class Droid03Movement : MonoBehaviour
 {
-    private Animator anim;
     private Rigidbody2D rb;
     private SpriteRenderer sr;
-    private Droid01Health health;
+    private Droid03Health health;          // was Droid01Health (bug)
+    private Droid03MovementState state;
     private float lostTimer;
-    private float moveDir;
-    private string currentState;
-
+    private Transform lastTarget;
 
     [Header("Movement")]
     public float walkSpeed = 2f;
     public float stopDistance = 1f;
     public float loseTargetDelay = 0.75f;
-    private Transform lastTarget;
 
     [Header("Detection")]
     public DetectionZone detectionZone;
 
 
 
-    void ChangeState(string newState)
-    {
-        if (currentState == newState) return;   // already playing it
-        anim.Play(newState);
-        currentState = newState;
-    }
-
-
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        anim = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
-        health = GetComponent<Droid01Health>(); 
-        ChangeState("Droid03Idle");
+        health = GetComponent<Droid03Health>();
+        state = GetComponent<Droid03MovementState>();
+
 
     }
 
     // Update is called once per frame
     void Update()
     {
-        // Stop everything if dead
-        if (health != null && health.IsDead)
-        {
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
-            return;
-        }
+        if (health != null && health.IsDead) { StopX(); return; }
 
-        // THIS replaces "Transform target = lastTarget;"
-        // Read the player from the DetectionZone
+        // Track the target (unchanged)
         if (detectionZone != null && detectionZone.Target != null)
         {
             lastTarget = detectionZone.Target;
@@ -65,30 +50,26 @@ public class Droid03Movement : MonoBehaviour
             if (lostTimer <= 0f) lastTarget = null;
         }
 
-        // Move toward the target
+        // Attacking / hurt / countdown: stand still and don't touch the animation
+        if (!state.CanMove) { StopX(); return; }
+
         if (lastTarget != null)
         {
             float dx = lastTarget.position.x - transform.position.x;
+            sr.flipX = dx > 0;
 
             if (Mathf.Abs(dx) > stopDistance)
             {
-                float dir = Mathf.Sign(dx);
-                rb.linearVelocity = new Vector2(dir * walkSpeed, rb.linearVelocity.y);
-                sr.flipX = dir > 0;
-                ChangeState("Droid03Move");
-            }
-            else
-            {
-                rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
-                ChangeState("Droid03Idle");
+                rb.linearVelocity = new Vector2(Mathf.Sign(dx) * walkSpeed, rb.linearVelocity.y);
+                state.RequestState(MS.Move);
+                return;
             }
         }
-        else
-        {
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
-            ChangeState("Droid03Idle");
-        }
+        StopX();
+        state.RequestState(MS.Idle);
+
     }
 
+    void StopX() => rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 }
 

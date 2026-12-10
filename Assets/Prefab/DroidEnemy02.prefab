@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4657821101040099305}
   - component: {fileID: 54158393760083408}
   - component: {fileID: 8245071664165635661}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: AttackZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -108,9 +108,9 @@ GameObject:
   - component: {fileID: 8600683167418625655}
   - component: {fileID: 1300962941234637597}
   - component: {fileID: 8099124042409163078}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DroidEnemy02
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -293,10 +293,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   walkSpeed: 2
   stopDistance: 1
+  spawnChaseTime: 5
   loseTargetDelay: 0.75
-  SmokePrefab: {fileID: 7011096401834613473, guid: 457327f55f8dc7a42b103436d073799a, type: 3}
+  SmokePrefab: {fileID: 1053492545168029784, guid: e186cafa24bf42c4e826afad1292928c, type: 3}
   smokeInterval: 0.25
   smokeOffset: {x: 1, y: 1}
+  smokeLifetime: 0.5
   detectionZone: {fileID: 5185402843749792024}
 --- !u!114 &1300962941234637597
 MonoBehaviour:
@@ -312,6 +314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Droid02Attack
   attackZone: {fileID: 8245071664165635661}
   attackCooldown: 1.5
+  damage: 1
   explosionPrefab: {fileID: 4235751427382431947, guid: 3b11d4b057fc0ad4ea8554c81e21dd87, type: 3}
   firepoint: {fileID: 3465448080443991142}
 --- !u!114 &8099124042409163078
@@ -337,7 +340,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3465448080443991142}
   - component: {fileID: 122957062776082368}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: firepoint
   m_TagString: Untagged
   m_Icon: {fileID: 7422848464349959988, guid: 0000000000000000d000000000000000, type: 0}
@@ -416,7 +419,7 @@ GameObject:
   - component: {fileID: 5516154137465863801}
   - component: {fileID: 10922313928844868}
   - component: {fileID: 5185402843749792024}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DetectionZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}

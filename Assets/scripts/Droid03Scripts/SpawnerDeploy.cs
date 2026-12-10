@@ -17,9 +17,12 @@ public class SpawnerDeploy : MonoBehaviour
 
     [Header("Ground Snap")]
     [SerializeField] private bool snapToGround = true;
-    [SerializeField] private LayerMask groundLayers = ~0;     // set this to your ground/platform layer
+    [SerializeField] private LayerMask groundLayers;     // set this to your ground/platform layer
     [SerializeField] private float maxDropDistance = 20f;
-    [SerializeField] private float heightAboveGround = 0f;    // tweak so the sprite's feet sit on the floor
+    [SerializeField] private float heightAboveGround = 0f; // tweak so the sprite's feet sit on the floor
+    [SerializeField, Range(0f, 1f)] private float minUpNormal = 0.7f; // rejects walls/steep slopes
+
+
 
     [Header("Other")]
     [SerializeField] private bool redeployIfDestroyed = false;
@@ -44,10 +47,64 @@ public class SpawnerDeploy : MonoBehaviour
         if (spawnerInstance != null) return;
         if (deployed && !redeployIfDestroyed) return;
 
-        Vector3 pos = GetSpawnPosition(player);
+        if (!TryGetSpawnPosition(player, out Vector2 pos, out float groundY))
+        {
+            Debug.LogWarning("SpawnerDeploy: no ground found, spawner not deployed", this);
+            return;   // never spawn in the air
+        }
+
         spawnerInstance = Instantiate(spawnerPrefab, pos, Quaternion.identity);
+        if (snapToGround) PlaceBottomOnGround(spawnerInstance.transform, groundY);
         spawnerInstance.Init(drone, player);
         deployed = true;
+    }
+
+    bool TryGetSpawnPosition(Transform player, out Vector2 pos, out float groundY)
+    {
+        groundY = 0f;
+
+        // 1) Explicit spawn point (still snapped to ground)
+        if (spawnPoint != null)
+        {
+            pos = spawnPoint.position;
+            return !snapToGround || FindGround(pos, out groundY);
+        }
+
+        // 2) Offset from start position: try the preferred side first, then the other side
+        float side = 1f;
+        if (spawnTowardPlayer && player != null)
+            side = Mathf.Sign(player.position.x - startPos.x);
+
+        float[] sides = { side, -side };
+        foreach (float s in sides)
+        {
+            pos = startPos + new Vector2(Mathf.Abs(offsetFromDrone.x) * s, offsetFromDrone.y);
+            if (!snapToGround) return true;
+            if (FindGround(pos, out groundY)) { pos.y = groundY; return true; }
+        }
+
+        pos = Vector2.zero;
+        return false;
+    }
+
+    bool FindGround(Vector2 from, out float groundY)
+    {
+        groundY = 0f;
+
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(groundLayers);
+        filter.useTriggers = false;                 // ignore trigger boxes
+
+        var hits = new RaycastHit2D[1];
+        if (Physics2D.Raycast(from, Vector2.down, filter, hits, maxDropDistance) == 0)
+            return false;                           // nothing below → pit / off the level
+
+        RaycastHit2D hit = hits[0];
+        if (hit.distance <= 0f) return false;       // ray started inside a wall/ground
+        if (hit.normal.y < minUpNormal) return false; // hit a wall or steep slope, not a floor
+
+        groundY = hit.point.y;
+        return true;
     }
 
     Vector3 GetSpawnPosition(Transform player)
@@ -71,6 +128,20 @@ public class SpawnerDeploy : MonoBehaviour
         }
 
         return pos;
+    }
+
+    void PlaceBottomOnGround(Transform t, float groundY)
+    {
+        Bounds b;
+        var col = t.GetComponentInChildren<Collider2D>();
+        if (col != null) b = col.bounds;
+        else
+        {
+            var sr = t.GetComponentInChildren<SpriteRenderer>();
+            if (sr == null) return;
+            b = sr.bounds;
+        }
+        t.position += Vector3.up * (groundY - b.min.y + heightAboveGround);
     }
 
     // Shows where the spawner will appear when you select the drone in the Scene view.
