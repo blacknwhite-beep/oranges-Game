@@ -3,17 +3,23 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - LogicManager
+  - Ground
+  - Enemy
+  - CheckPoint
+  - GameOverScript
+  - ExpManager
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Player
   - Water
   - UI
-  - 
-  - 
-  - 
+  - Wall
+  - Enemy
+  - Background
   - 
   - 
   - 
@@ -38,15 +44,13 @@ TagManager:
   - 
   - 
   m_SortingLayers:
-  - name: background
-    uniqueID: 2929348983
-    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: character
-    uniqueID: 3989154665
+  - name: background
+    uniqueID: 1725612119
     locked: 0
   m_RenderingLayers:
   - Default
+  - background
   m_MigratedRenderPipelines: []
